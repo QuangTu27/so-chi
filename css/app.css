@@ -445,6 +445,9 @@ button.item:active { background: var(--sunk); }
 .field input:not([type="checkbox"]), .field select, .field textarea, .input {
   width: 100%; border: 1px solid var(--line); background: var(--sunk); border-radius: 12px; padding: 11px 12px; font-size: 16px; outline: 0;
 }
+/* iOS vẽ ô ngày thành viên thuốc nhỏ và bỏ qua width: tắt kiểu mặc định để ô trải hết hàng như các ô khác */
+.field input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-height: 46px; color: var(--ink); text-align: left; }
+.field input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .field input:focus, .field select:focus, .field textarea:focus, .input:focus { border-color: var(--accent); background: var(--card); }
 .field textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

@@ -1378,8 +1378,72 @@
     root.addEventListener('touchcancel', end);
   }
 
+  /* ================= kéo tờ trượt xuống để đóng ================= */
+  // Chỉ kéo khi tờ đang ở trên cùng; đã cuộn xuống thì vuốt là cuộn như thường.
+  // Quyết định ngay ở lần di chuyển đầu, vì iOS không cho chặn cuộn khi đã bắt đầu cuộn.
+  function bindSheetDrag() {
+    var sheet = $('#sheet'), backdrop = $('#sheetWrap .backdrop'), d = null;
+    function reset() {
+      sheet.style.transition = ''; sheet.style.transform = '';
+      backdrop.style.transition = ''; backdrop.style.opacity = '';
+    }
+    sheet.addEventListener('touchstart', function (e) {
+      d = null;
+      if (e.touches.length !== 1 || !current) return;
+      var t = e.touches[0], ta = e.target.closest('textarea');
+      d = { x0: t.clientX, y0: t.clientY, top: sheet.scrollTop <= 0 && !(ta && ta.scrollTop > 0), mode: null, dy: 0, lastY: t.clientY, lastT: Date.now(), v: 0 };
+    }, { passive: true });
+    sheet.addEventListener('touchmove', function (e) {
+      if (!d) return;
+      var t = e.touches[0], dy = t.clientY - d.y0, dx = t.clientX - d.x0;
+      if (!d.mode) {
+        if (!dy && !dx) return;
+        d.mode = d.top && e.cancelable && sheet.scrollTop <= 0 && dy > 0 && dy >= Math.abs(dx) * 0.8 ? 'drag' : 'scroll';
+      }
+      if (d.mode !== 'drag') return;
+      e.preventDefault();
+      var now = Date.now();
+      d.v = (t.clientY - d.lastY) / Math.max(1, now - d.lastT);
+      d.lastY = t.clientY; d.lastT = now;
+      d.dy = Math.max(0, dy);
+      sheet.style.transition = 'none';
+      sheet.style.transform = 'translateY(' + d.dy + 'px)';
+      backdrop.style.transition = 'none';
+      backdrop.style.opacity = String(Math.max(0, 1 - d.dy / (sheet.offsetHeight || 500)));
+    }, { passive: false });
+    function end() {
+      var g = d; d = null;
+      if (!g || g.mode !== 'drag') return;
+      var flick = g.v > 0.5 && Date.now() - g.lastT < 100 && g.dy > 24;
+      var shut = flick || g.dy > Math.min(130, sheet.offsetHeight * 0.3);
+      if (shut && document.activeElement && sheet.contains(document.activeElement)) document.activeElement.blur();
+      reset();
+      if (shut) closeSheet();
+    }
+    sheet.addEventListener('touchend', end);
+    sheet.addEventListener('touchcancel', end);
+  }
+
+  /* ================= bản mới ================= */
+  function registerSW() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    var hadSW = !!navigator.serviceWorker.controller, reloading = false;
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      // App trên màn hình chính thường chỉ được mở lại từ nền, nên tự hỏi bản mới mỗi lần quay lại.
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') reg.update().catch(function () {});
+      });
+    }).catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadSW || reloading) return;
+      if (!current && !$('#qInput').value.trim()) { reloading = true; location.reload(); }
+      else toast('Đã có bản mới của Sổ Chi', { label: 'Tải lại', fn: function () { location.reload(); } });
+    });
+  }
+
   /* ================= sự kiện ================= */
   function bind() {
+    bindSheetDrag();
     $('#composer').addEventListener('submit', submitComposer);
     $('#qInput').addEventListener('input', renderPreview);
     $('#qDate').value = todayStr();
@@ -1522,9 +1586,7 @@
     bind();
     renderQDate(); renderQMethod(); renderPreview();
     setView('ledger');
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    }
+    registerSW();
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     setTimeout(gcPhotos, 3000);
   }

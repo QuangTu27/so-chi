@@ -1,5 +1,5 @@
 /* Sổ Chi: chạy không cần mạng. Đổi VERSION mỗi lần sửa app để máy tải bản mới. */
-var VERSION = 'sochi-v1';
+var VERSION = 'sochi-v2';
 var ASSETS = [
   './',
   'index.html',
@@ -14,7 +14,7 @@ var ASSETS = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
