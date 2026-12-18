@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sổ Chi</title>
+  <meta name="description" content="Ghi chi tiêu nhanh như ghi chú: 50k xăng; 20k phà.">
+  <meta name="theme-color" content="#F4F3F8" id="themeColor">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sổ Chi">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // đặt giao diện sáng/tối trước khi vẽ để khỏi nháy màn hình
+    try { var t = JSON.parse(localStorage.getItem('sochi:data:v1') || '{}').settings; if (t && (t.theme === 'light' || t.theme === 'dark')) document.documentElement.dataset.theme = t.theme; } catch (e) {}
+  </script>
+</head>
+<body data-view="ledger">
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Sổ Chi">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)"/><rect x="5" y="17" width="22" height="7" rx="3.5" fill="var(--mark-strong)" opacity=".9" transform="rotate(-8 16 20)"/><text x="16" y="23" text-anchor="middle" font-size="21" font-weight="700" fill="#fff" font-family="Be Vietnam Pro, system-ui, sans-serif">k</text></svg>
+        <span>Sổ Chi</span>
+      </div>
+      <div class="period" id="period">
+        <button class="icon-btn" id="pPrev" aria-label="Tháng trước"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="period-label" id="pLabel" title="Về tháng này">Tháng này</button>
+        <button class="icon-btn" id="pNext" aria-label="Tháng sau"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <button class="icon-btn search-toggle" id="searchBtn" aria-label="Tìm khoản chi" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    </header>
+
+    <main>
+      <!-- SỔ CHI -->
+      <section class="view" id="view-ledger" aria-label="Sổ chi">
+        <div class="search-bar" id="searchBar" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Tìm: xăng, phà, 50k…" autocomplete="off" enterkeyhint="search">
+          <button class="text-btn" id="searchClose">Đóng</button>
+        </div>
+
+        <div class="summary" id="summary"></div>
+
+        <form class="composer" id="composer" autocomplete="off">
+          <label class="sr-only" for="qInput">Gõ nhanh khoản chi</label>
+          <div class="q-row">
+            <input id="qInput" type="text" placeholder="50k xăng; 20k phà" enterkeyhint="done" autocapitalize="off" spellcheck="false">
+            <button type="submit" class="btn primary q-add" id="qAdd" disabled>Thêm</button>
+          </div>
+          <div class="q-preview" id="qPreview" aria-live="polite"></div>
+          <div class="q-opts">
+            <label class="chip date-chip" id="qDateChip">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M9 3.5v4M15 3.5v4"/></svg>
+              <span id="qDateLabel">Hôm nay</span>
+              <input type="date" id="qDate" aria-label="Ngày chi">
+            </label>
+            <div class="seg small" id="qMethod" role="radiogroup" aria-label="Cách trả">
+              <button type="button" role="radio" data-m="cash">Tiền mặt</button>
+              <button type="button" role="radio" data-m="bank">Chuyển khoản</button>
+            </div>
+            <button type="button" class="text-btn" id="qDetail">Nhập chi tiết</button>
+          </div>
+        </form>
+
+        <div class="quick" id="quickChips"></div>
+        <div class="filter-bar" id="filterBar"></div>
+        <div class="ledger" id="ledgerList"></div>
+      </section>
+
+      <!-- THỐNG KÊ -->
+      <section class="view" id="view-stats" aria-label="Thống kê" hidden></section>
+      <!-- NGÂN SÁCH -->
+      <section class="view" id="view-budget" aria-label="Ngân sách" hidden></section>
+      <!-- CÀI ĐẶT -->
+      <section class="view" id="view-settings" aria-label="Cài đặt" hidden></section>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Chuyển trang">
+    <button class="tab" data-view="ledger" aria-current="page">
+      <svg viewBox="0 0 24 24"><path d="M6 3.5h10.5a2 2 0 0 1 2 2v15l-3-2-3 2-3-2-3 2v-15a2 2 0 0 1 2-2z"/><path d="M9 8.5h6M9 12.5h4"/></svg>
+      <span>Sổ chi</span>
+    </button>
+    <button class="tab" data-view="stats">
+      <svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
+      <span>Thống kê</span>
+    </button>
+    <button class="fab" id="fab" aria-label="Thêm khoản chi">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="tab" data-view="budget">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8h-8z"/></svg>
+      <span>Ngân sách</span>
+    </button>
+    <button class="tab" data-view="settings">
+      <svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      <span>Cài đặt</span>
+    </button>
+  </nav>
+
+  <div class="sheet-wrap" id="sheetWrap" hidden>
+    <div class="backdrop" data-close></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="viewer" id="viewer" hidden><button class="viewer-close" aria-label="Đóng ảnh">Đóng</button></div>
+
+  <script src="js/parse.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#5B3CC4"/>
+  <rect x="9" y="35" width="46" height="14" rx="7" fill="#E5487A" opacity=".92" transform="rotate(-8 32 42)"/>
+  <text x="32" y="47" text-anchor="middle" font-size="44" font-weight="700" fill="#fff" font-family="Be Vietnam Pro, Segoe UI, system-ui, sans-serif">k</text>
+</svg>

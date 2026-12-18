@@ -1,0 +1,18 @@
+{
+  "name": "Sổ Chi – ghi chi tiêu nhanh",
+  "short_name": "Sổ Chi",
+  "description": "Ghi chi tiêu nhanh như ghi chú: 50k xăng; 20k phà.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F3F8",
+  "theme_color": "#F4F3F8",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
